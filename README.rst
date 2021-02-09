@@ -18,7 +18,7 @@ Install with pip
 
     pip install tomer
 
-Or from source (preferred). Using a virtual environment is recommended.
+Or from source (preferred).
 
 .. code:: shell-session
 
@@ -37,12 +37,11 @@ Prerequisites
 2. scikit-learn (0.21.2)
 3. numpy (1.19.5)
 4. pandas (0.24.1)
-5. joblib (0.13.2)
 
 
 Usage
 -----
-There are two main functions in TOMER for predicting the enzyme optimum temperature: ``pred_seq_topt``, which predicts optimum temperature of a single protein sequence (in string format), and ``pred_fasta_topt``, which predicts the optimum temperatures of protein sequences in a fasta file. To use these functions, you have to specify the optimal growth temperature (OGT) of the source organism of the protein. If the OGT is not known, a prediction may be obtained using `TOME <https://github.com/EngqvistLab/Tome>`_.
+There are two main functions in TOMER for predicting the enzyme optimum temperature: ``pred_seq_topt``, which predicts optimum temperature of a single protein sequence (in string format), and ``pred_fasta_topt``, which predicts the optimum temperatures of protein sequences in a fasta file. To use these functions, you need to specify the optimal growth temperature (OGT) of the source organism of the protein. If the OGT is not known, a prediction may be obtained using `TOME <https://github.com/EngqvistLab/Tome>`_.
 
 
 
@@ -60,28 +59,20 @@ Examples
     y_pred, y_err = tomer.pred_seq_topt(sequence, ogt)
 
     print(y_pred)   # predicted optimum temperature
-    82.415
+    84.4
 
-    print(y_err)    # Standard error of prediction (over 100 base learners in ensemble)
-    2.0913518953060004
+    print(y_err)    # Standard error of prediction (from 100 base learners in ensemble)
+    1.929
 
     # Predict optimum temperatures of sequences in fasta file
     fasta_file = 'test/sequences.fasta'
     ogt_file = 'test/ogts.txt'
-    df = tomer.pred_fasta_topt(fasta_file, ogt_file) # returns dataframe
+    df = tomer.pred_fasta_topt(fasta_file, ogt_file) # returns Pandas dataframe
 
     print(df)
-       Sequence  Topt    Std err
+          ID     Topt    Std err
     0   P43408  79.345   1.53561
     1   Q97X08  81.705  0.442442
     2   F8A9V0   76.37   1.16195
 
 
-Retraining TOMER
-------------------
-Due to version incompatibilities and errors in retrieving the pickled sklearn objects, you may want to retrain the model and store it afresh. You may do so as follows:
-
-.. code:: python
-
-    import tomer  #ignore warnings and errors
-    tomer.retrain_tomer(verbose=False)

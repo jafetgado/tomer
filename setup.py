@@ -5,7 +5,7 @@ with open('README.rst', 'r') as f:
 
 setuptools.setup(
 	name='tomer',
-	version='0.3',
+	version='1.0',
 	author='Japheth Gado',
 	author_email='japhethgado@gmail.com',
 	description='Predicting enzyme catalytic optimum temperature with ML',
@@ -21,6 +21,6 @@ setuptools.setup(
 		'Operating System :: OS Independent',
 		'Topic :: Scientific/Engineering'
 				],
-	install_requires=['numpy', 'pandas', 'scipy', 'scikit-learn', 'joblib'],
+	install_requires=['numpy', 'pandas', 'scipy', 'scikit-learn'],
 	python_requires='>=3'
 		)

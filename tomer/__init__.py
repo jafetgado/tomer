@@ -5,4 +5,4 @@ with machine learning
 
 from .tomer import pred_seq_topt
 from .tomer import pred_fasta_topt
-__version__ = '0.3'
+__version__ = '1.0'
