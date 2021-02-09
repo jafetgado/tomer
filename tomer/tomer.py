@@ -33,7 +33,6 @@ def retrieve_data():
     
     return (rebagg, standard_scaler)
 
-
 rebagg, standard_scaler = retrieve_data()
 
 
@@ -100,6 +99,7 @@ def get_features(sequence, ogt):
     and OGT"""
     aac = np.array([sequence.count(x) for x in aalist])/len(sequence)
     features = np.append(aac, [ogt]).reshape(1, 21)
+    rebagg, standard_scaler = retrieve_data()
     features = standard_scaler.transform(features)
     return features
 
