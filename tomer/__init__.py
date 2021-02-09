@@ -3,5 +3,6 @@ tomer: A Python package to predict the optimum catalytic temperature (Topt) of p
 with machine learning
 """ 
 
+from train_final_model import retrain_tomer
 from .tomer import *
-__version__ = '0.2'
+__version__ = '0.3'

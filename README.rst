@@ -22,7 +22,7 @@ Or from source (preferred). Using a virtual environment is recommended.
 
 .. code:: shell-session
 
-    git clone https://github.com/jafetgado/resreg.git
+    git clone https://github.com/jafetgado/tomer.git
     cd tomer
     pip install -r requirements.txt
     python setup.py install
@@ -34,15 +34,15 @@ Prerequisites
 (version used in this work)
 
 1. Python 3 (3.6.6)
-2. Scikit-learn (0.21.2)
-3. Numpy (1.14.2)
-4. Pandas (0.24.1)
-5. Joblib (0.13.2)
+2. scikit-learn (0.21.2)
+3. numpy (1.19.5)
+4. pandas (0.24.1)
+5. joblib (0.13.2)
 
 
 Usage
 -----
-There are two main functions in TOMER for predicting the enzyme optimum temperature: ``pred_seq_topt``, which predicts optimum temperature of a single protein sequence (string), and ``pred_fasta_topt``, which predicts the optimum temperatures of protein sequences in a fasta file. To use these functions, you have to specify the optimal growth temperature (OGT) of the source organism of the protein. If the OGT is not known, a prediction may be obtained using `TOME <https://github.com/EngqvistLab/Tome>`_.
+There are two main functions in TOMER for predicting the enzyme optimum temperature: ``pred_seq_topt``, which predicts optimum temperature of a single protein sequence (in string format), and ``pred_fasta_topt``, which predicts the optimum temperatures of protein sequences in a fasta file. To use these functions, you have to specify the optimal growth temperature (OGT) of the source organism of the protein. If the OGT is not known, a prediction may be obtained using `TOME <https://github.com/EngqvistLab/Tome>`_.
 
 
 
@@ -76,3 +76,12 @@ Examples
     1   Q97X08  81.705  0.442442
     2   F8A9V0   76.37   1.16195
 
+
+Retraining TOMER
+------------------
+Due to version incompatibilities and errors in retrieving the pickled sklearn objects, you may want to retrain the model and store it afresh. You may do so as follows:
+
+.. code:: python
+
+    import tomer  #ignore warnings and errors
+    tomer.retrain_tomer(verbose=False)

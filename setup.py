@@ -5,7 +5,7 @@ with open('README.rst', 'r') as f:
 
 setuptools.setup(
 	name='tomer',
-	version='0.2',
+	version='0.3',
 	author='Japheth Gado',
 	author_email='japhethgado@gmail.com',
 	description='Predicting enzyme catalytic optimum temperature with ML',

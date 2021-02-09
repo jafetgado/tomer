@@ -11,14 +11,34 @@ with machine learning
 import numpy as np
 import pandas as pd
 import joblib
+import sklearn
+import resreg
+import os
+
 
 
 
 
 # Retrieve TOMER (Rebagg object)
 #==================================#
-rebagg = joblib.load('final_model/tomer_rebagg.pkl')
-standard_scaler = joblib.load('final_model/standard_scaler.pkl')
+def retrieve_data():
+    """Return a tuple, (rebagg, scaler), containing the tomer model object and the
+    standard scaler object"""
+    
+    
+    this_dir, this_filename = os.path.split(__file__)
+    rebagg_store_path = os.path.join(this_dir, 'final_model', 'tomer_rebagg.pkl')
+    standard_scaler_path = os.path.join(this_dir, 'final_model', 'standard_scaler.pkl')
+    rebagg = joblib.load(rebagg_store_path)
+    standard_scaler = joblib.load(standard_scaler_path)
+    
+    return (rebagg, standard_scaler)
+
+try:
+    rebagg, standard_scaler = retrieve_data()
+except:
+    raise ImportError("Failed to load TOMER ensemble and standard scaler. "
+                      "Ensure that the correct version of Joblib (v0.13.2) is installed ")
 
 
 
@@ -62,10 +82,11 @@ def read_ogts(ogt_file):
     Read the optimal growth temperatures (OGT) of organisms from a text file.
     The first line/row of the text file must be a header, and the OGT data must be in the 
     last column.
+
     
     Returns
     ---------
-    ogt_list : list of ogts
+    ogt_list : list of ogt values
     """
     with open(ogt_file, 'r') as file:
         lines = file.readlines()
@@ -150,11 +171,20 @@ def pred_fasta_topt(fasta_file, ogt_file):
         
     headers, sequences = read_fasta(fasta_file)
     ogts = read_ogts(ogt_file)
-    assert len(sequences) == len(ogts), ("Unequal number of sequences and OGTs") 
+    assert len(sequences) == len(ogts), ("Unequal number of sequences and OGTs")
     X = np.asarray([np.squeeze(get_features(sequence, ogt)) \
                     for sequence, ogt in zip(sequences, ogts)])
     y_pred = rebagg.predict(X)
     y_err = rebagg.pred_std/np.sqrt(100)
-    df = pd.DataFrame([headers, y_pred, y_err]).transpose()
-    df.columns = ['Sequence', 'Topt', 'Std err']
+    df = pd.DataFrame([headers, list(y_pred), list(y_err)]).transpose()
+    df.columns = ['ID', 'Topt', 'Std err']
     return df
+
+
+
+if __name__=='__main__':
+    headers, sequences = read_fasta('../test/sequences.fasta')
+    ogts = read_ogts('../test/ogts.txt')
+    pred_topts = [pred_seq_topt(sequences[i], ogts[i]) for i in range(len(ogts))]
+    df_pred_topts = pred_fasta_topt('../test/sequences.fasta', '../test/ogts.txt')
+    
