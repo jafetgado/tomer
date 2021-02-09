@@ -1,1 +1,4 @@
 include *.rst
+include tomer/*
+include tomer/final_model/*
+include tomer/data/*
