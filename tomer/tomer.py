@@ -8,39 +8,75 @@ with machine learning
 
 # Imports
 #============#
+
 import numpy as np
 import pandas as pd
-import joblib
-import sklearn
 import os
+
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.preprocessing import StandardScaler
+
 import tomer.resreg as resreg
 
 
 
 
+# Variables
+#=================#
 
-# Retrieve TOMER (Rebagg object)
-#==================================#
-def retrieve_data():
-    """Return a tuple, (rebagg, scaler), containing the tomer model object and the
-    standard scaler object"""
+aalist = list('ACDEFGHIKLMNPQRSTVWY')
+this_dir, this_filename = os.path.split(__file__)
+
+
+
+
+# Get TOMER model
+#======================#
+
+def getAAC(seq):
+    '''Calculate amino acid composition for a protein sequences (string)'''
+    aac = np.array([seq.count(x) for x in aalist])/len(seq)
+    return aac
+
+
+
+
+def retrieve_model():
+    """Return a tuple, (tomer_rebagg, scaler), containing the TOMER rebagg object 
+    (from resreg) and the sklearn standard scaler object."""
     
+    # Get dataset
+    csv_data = os.path.join(this_dir, 'data', 'sequence_ogt_topt.csv') 
+    data = pd.read_csv(csv_data, index_col=0)    
     
-    this_dir, this_filename = os.path.split(__file__)
-    rebagg_store_path = os.path.join(this_dir, 'final_model', 'tomer_rebagg.pkl')
-    standard_scaler_path = os.path.join(this_dir, 'final_model', 'standard_scaler.pkl')
-    rebagg = joblib.load(rebagg_store_path)
-    standard_scaler = joblib.load(standard_scaler_path)
+    # Get features and label data
+    aac = np.array([getAAC(seq) for seq in data['sequence']])
+    ogt = data['ogt'].values.reshape((data.shape[0],1))
+    X = np.append(aac, ogt, axis=1)
+    scaler = StandardScaler()
+    X = scaler.fit_transform(X)
+    y = data['topt'].values
     
-    return (rebagg, standard_scaler)
+    # Fit TOMER with Rebagg ensemble to all 2,917 sequences
+    base_reg = DecisionTreeRegressor(random_state=0)
+    tomer_rebagg = resreg.Rebagg(m=100, s=600, base_reg=base_reg)
+    relevance = resreg.sigmoid_relevance(y, cl=None, ch=72.2)
+    tomer_rebagg.fit(X, y, relevance=relevance, relevance_threshold=0.5, 
+               sample_method='random_oversample', size_method='variation', random_state=0)
+    
+    return (tomer_rebagg, scaler)
 
 
 
 
+tomer_rebagg, scaler = retrieve_model()
 
 
-# Module functions
-#=====================#
+
+
+# Predict Topt of new sequences
+#================================#
+
 def read_fasta(fasta):
     """
     Read the protein sequences in a fasta file
@@ -93,15 +129,14 @@ def read_ogts(ogt_file):
 
 
 
-
-aalist = list('ACDEFGHIKLMNPQRSTVWY')
-def get_features(sequence, ogt, standard_scaler):
+def get_features(sequence, ogt):
     """Return a 21-element vector of features corresponding to the amino acid composition
     and OGT"""
-    aac = np.array([sequence.count(x) for x in aalist])/len(sequence)
+    aac = getAAC(sequence)
     features = np.append(aac, [ogt]).reshape(1, 21)
-    features = standard_scaler.transform(features)
+    features = scaler.transform(features)
     return features
+
 
 
 
@@ -132,10 +167,9 @@ def pred_seq_topt(sequence, ogt):
 
     """
     sequence = sequence.replace(' ', '').replace('\n', '').replace('\t', '')
-    rebagg, standard_scaler = retrieve_data()
-    X = get_features(sequence, ogt, standard_scaler)
-    y_val = rebagg.predict(X)
-    y_err = rebagg.pred_std/np.sqrt(100) # Standard error of the mean for 100 base learners
+    X = get_features(sequence, ogt)
+    y_val = tomer_rebagg.predict(X)
+    y_err = tomer_rebagg.pred_std/np.sqrt(100) # Standard error of the mean for 100 base learners
     return y_val[0], y_err[0]
 
 
@@ -169,11 +203,10 @@ def pred_fasta_topt(fasta_file, ogt_file):
     headers, sequences = read_fasta(fasta_file)
     ogts = read_ogts(ogt_file)
     assert len(sequences) == len(ogts), ("Unequal number of sequences and OGTs")
-    rebagg, standard_scaler = retrieve_data()
-    X = np.asarray([np.squeeze(get_features(sequence, ogt, standard_scaler)) \
+    X = np.asarray([np.squeeze(get_features(sequence, ogt)) \
                     for sequence, ogt in zip(sequences, ogts)])
-    y_pred = rebagg.predict(X)
-    y_err = rebagg.pred_std/np.sqrt(100)
+    y_pred = tomer_rebagg.predict(X)
+    y_err = tomer_rebagg.pred_std/np.sqrt(100)
     df = pd.DataFrame([headers, list(y_pred), list(y_err)]).transpose()
     df.columns = ['ID', 'Topt', 'Std err']
     return df
