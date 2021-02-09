@@ -18,7 +18,7 @@ import os
 import sklearn
 from sklearn.tree import DecisionTreeRegressor
 from sklearn.preprocessing import StandardScaler
-import resreg
+import .resreg
 
 import warnings
 warnings.filterwarnings("ignore")
