@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import joblib
 import sklearn
-import resreg
+import tomer.resreg as resreg
 import os
 
 
