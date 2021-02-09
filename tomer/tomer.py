@@ -13,6 +13,7 @@ import pandas as pd
 import joblib
 import sklearn
 import os
+import tomer.resreg as resreg
 
 
 
@@ -33,7 +34,7 @@ def retrieve_data():
     
     return (rebagg, standard_scaler)
 
-rebagg, standard_scaler = retrieve_data()
+
 
 
 
@@ -94,12 +95,11 @@ def read_ogts(ogt_file):
 
 
 aalist = list('ACDEFGHIKLMNPQRSTVWY')
-def get_features(sequence, ogt):
+def get_features(sequence, ogt, standard_scaler):
     """Return a 21-element vector of features corresponding to the amino acid composition
     and OGT"""
     aac = np.array([sequence.count(x) for x in aalist])/len(sequence)
     features = np.append(aac, [ogt]).reshape(1, 21)
-    rebagg, standard_scaler = retrieve_data()
     features = standard_scaler.transform(features)
     return features
 
@@ -132,7 +132,8 @@ def pred_seq_topt(sequence, ogt):
 
     """
     sequence = sequence.replace(' ', '').replace('\n', '').replace('\t', '')
-    X = get_features(sequence, ogt)
+    rebagg, standard_scaler = retrieve_data()
+    X = get_features(sequence, ogt, standard_scaler)
     y_val = rebagg.predict(X)
     y_err = rebagg.pred_std/np.sqrt(100) # Standard error of the mean for 100 base learners
     return y_val[0], y_err[0]
@@ -168,7 +169,8 @@ def pred_fasta_topt(fasta_file, ogt_file):
     headers, sequences = read_fasta(fasta_file)
     ogts = read_ogts(ogt_file)
     assert len(sequences) == len(ogts), ("Unequal number of sequences and OGTs")
-    X = np.asarray([np.squeeze(get_features(sequence, ogt)) \
+    rebagg, standard_scaler = retrieve_data()
+    X = np.asarray([np.squeeze(get_features(sequence, ogt, standard_scaler)) \
                     for sequence, ogt in zip(sequences, ogts)])
     y_pred = rebagg.predict(X)
     y_err = rebagg.pred_std/np.sqrt(100)
