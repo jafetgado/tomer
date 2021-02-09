@@ -34,11 +34,8 @@ def retrieve_data():
     
     return (rebagg, standard_scaler)
 
-try:
-    rebagg, standard_scaler = retrieve_data()
-except:
-    raise ImportError("Failed to load TOMER ensemble and standard scaler. "
-                      "Ensure that the correct version of Joblib (v0.13.2) is installed ")
+
+rebagg, standard_scaler = retrieve_data()
 
 
 
