@@ -5,5 +5,5 @@ with machine learning
 
 from .train_final_model import retrain_tomer
 from .tomer import *
-import resreg
+from . import resreg
 __version__ = '0.3'

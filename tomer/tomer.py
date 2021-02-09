@@ -178,10 +178,3 @@ def pred_fasta_topt(fasta_file, ogt_file):
     return df
 
 
-
-if __name__=='__main__':
-    headers, sequences = read_fasta('../test/sequences.fasta')
-    ogts = read_ogts('../test/ogts.txt')
-    pred_topts = [pred_seq_topt(sequences[i], ogts[i]) for i in range(len(ogts))]
-    df_pred_topts = pred_fasta_topt('../test/sequences.fasta', '../test/ogts.txt')
-    
